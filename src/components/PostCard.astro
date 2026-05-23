@@ -1,0 +1,24 @@
+---
+import { categories } from '@/data/site';
+import { formatDate } from '@/lib/content';
+import type { Post } from '@/lib/content';
+
+interface Props {
+  post: Post;
+}
+
+const { post } = Astro.props;
+const category = categories[post.data.category];
+---
+
+<article class="entry-card" style={`--entry-accent: ${category.accent}`}>
+  <div class="entry-meta">
+    <span>{category.label}</span>
+    <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+  </div>
+  <h3><a href={`/posts/${post.slug}`}>{post.data.title}</a></h3>
+  <p>{post.data.summary}</p>
+  <div class="tag-row" aria-label="标签">
+    {post.data.tags.map((tag) => <span>{tag}</span>)}
+  </div>
+</article>

@@ -1,0 +1,95 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PostCard from '@/components/PostCard.astro';
+import { categories, type CategoryKey } from '@/data/site';
+import {
+  formatDate,
+  formatMonth,
+  getCategoryCounts,
+  getPublishedPosts,
+  getTagCounts,
+  groupPostsByCategory,
+} from '@/lib/content';
+
+export async function getStaticPaths() {
+  const reviews = await getCollection('reviews', ({ data }) => !data.draft);
+  return reviews.map((review) => ({
+    params: { month: review.slug },
+    props: { review },
+  }));
+}
+
+const { review } = Astro.props;
+const { Content } = await render(review);
+const monthPosts = (await getPublishedPosts()).filter(
+  (post) => post.data.date.toISOString().slice(0, 7) === review.data.month,
+);
+const groupedPosts = groupPostsByCategory(monthPosts);
+const categoryCounts = getCategoryCounts(monthPosts);
+const tagCounts = getTagCounts(monthPosts).slice(0, 6);
+const categoryEntries = Object.entries(categories) as [CategoryKey, (typeof categories)[CategoryKey]][];
+---
+
+<BaseLayout title={review.data.title} description={review.data.summary}>
+  <article class="content-page">
+    <div class="page-intro">
+      <p class="eyebrow">{formatMonth(review.data.month)}</p>
+      <h1>{review.data.title}</h1>
+      <div class="entry-meta">
+        <time datetime={review.data.date.toISOString()}>{formatDate(review.data.date)}</time>
+        {review.data.tags.map((tag) => <span>{tag}</span>)}
+      </div>
+      <p>{review.data.summary}</p>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <strong>{monthPosts.length}</strong>
+        <p>本月记录</p>
+      </div>
+      {
+        categoryCounts.map((item) => (
+          <div class="stat-card">
+            <strong>{item.count}</strong>
+            <p>{item.label}</p>
+          </div>
+        ))
+      }
+    </div>
+
+    <div class="article-body">
+      <Content />
+      {
+        tagCounts.length > 0 && (
+          <>
+            <h2>高频标签</h2>
+            <div class="tag-row">
+              {tagCounts.map((item) => <span>{item.tag} × {item.count}</span>)}
+            </div>
+          </>
+        )
+      }
+    </div>
+
+    <section class="section">
+      <div class="section-heading">
+        <div>
+          <h2>本月记录索引</h2>
+          <p>自动按三条记录线聚合，方便月末复盘时快速翻阅。</p>
+        </div>
+      </div>
+      {
+        categoryEntries.map(([key, category]) => (
+          <div class="monthly-group">
+            <h3>{category.label}</h3>
+            <div class="grid two">
+              {groupedPosts[key].map((post) => <PostCard post={post} />)}
+            </div>
+            {groupedPosts[key].length === 0 && <p class="empty-state">这个分类本月还没有记录。</p>}
+          </div>
+        ))
+      }
+    </section>
+  </article>
+</BaseLayout>

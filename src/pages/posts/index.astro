@@ -1,0 +1,20 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PostCard from '@/components/PostCard.astro';
+import { getPublishedPosts } from '@/lib/content';
+
+const posts = await getPublishedPosts();
+---
+
+<BaseLayout title="全部记录" description="按时间浏览生活、学习与思考记录。">
+  <section class="content-page">
+    <div class="page-intro">
+      <p class="eyebrow">All Notes</p>
+      <h1>全部记录</h1>
+      <p>这里按时间倒序收纳所有日常记录，月末复盘时可以顺着这些线索重新理解自己。</p>
+    </div>
+    <div class="grid two">
+      {posts.map((post) => <PostCard post={post} />)}
+    </div>
+  </section>
+</BaseLayout>

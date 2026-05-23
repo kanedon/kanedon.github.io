@@ -1,0 +1,21 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="关于" description="这个个人成长主页的记录方式与更新规则。">
+  <section class="content-page">
+    <div class="page-intro">
+      <p class="eyebrow">About</p>
+      <h1>关于这个主页</h1>
+      <p>它不是为了证明每天都很厉害，而是为了给变化留下证据。生活、学习和思考会被分开记录，月底再重新合在一起看。</p>
+    </div>
+    <div class="article-body">
+      <h2>更新规则</h2>
+      <p>日常记录可以很短，只要说清楚发生了什么、自己学到了什么、下一步是什么。月底写一篇回顾，用固定模板整理亮点、教训和下月重点。</p>
+      <h2>推荐节奏</h2>
+      <p>每周至少写一篇学习或思考记录；每月最后一天或次月第一天完成月度回顾。记录不追求完整，追求真实和可复盘。</p>
+      <h2>维护方式</h2>
+      <p>从 `templates/new-post-template.md` 或 `templates/monthly-review-template.md` 复制结构，新建到对应内容目录。推送到 GitHub 后，站点会通过 GitHub Pages 自动发布。</p>
+    </div>
+  </section>
+</BaseLayout>

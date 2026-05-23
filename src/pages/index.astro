@@ -1,0 +1,99 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PostCard from '@/components/PostCard.astro';
+import { categories } from '@/data/site';
+import {
+  formatDate,
+  formatMonth,
+  getPublishedPosts,
+  getPublishedReviews,
+} from '@/lib/content';
+
+const posts = await getPublishedPosts();
+const reviews = await getPublishedReviews();
+const latestPosts = posts.slice(0, 3);
+const latestReview = reviews[0];
+const currentMonth = new Date().toISOString().slice(0, 7);
+const currentMonthPosts = posts.filter((post) => post.data.date.toISOString().slice(0, 7) === currentMonth);
+const currentMonthReview = reviews.find((review) => review.data.month === currentMonth);
+---
+
+<BaseLayout>
+  <section class="hero visual-hero">
+    <div>
+      <p class="eyebrow">Life / Study / Thinking</p>
+      <h1>把成长记录成可以回望的日子。</h1>
+      <p class="lead">
+        这里用来安放生活、学习进展和阶段性思考。每个月回到这里，看看自己如何变化，也给下个月留下一点清晰的方向。
+      </p>
+      <div class="hero-actions">
+        <a class="button-link" href="/posts">查看记录</a>
+        <a class="ghost-link" href="/reviews">进入月度回顾</a>
+      </div>
+    </div>
+    <figure class="hero-photo">
+      <img src="/images/growth-hero.png" alt="晨光里的书桌、手帐和学习笔记" />
+    </figure>
+  </section>
+
+  <section class="section">
+    <div class="section-heading">
+      <div>
+        <h2>本月进行中</h2>
+        <p>{formatMonth(currentMonth)} 已记录 {currentMonthPosts.length} 篇，适合在月底做一次轻复盘。</p>
+      </div>
+      <a class="ghost-link" href={currentMonthReview ? `/reviews/${currentMonthReview.slug}` : '/reviews'}>查看本月回顾</a>
+    </div>
+    {
+      latestReview ? (
+        <article class="paper-note latest-review">
+          <p class="eyebrow">最近一次月度回顾</p>
+          <h3><a href={`/reviews/${latestReview.slug}`}>{latestReview.data.title}</a></h3>
+          <p>{latestReview.data.summary}</p>
+          <div class="entry-meta">
+            <time datetime={latestReview.data.date.toISOString()}>{formatDate(latestReview.data.date)}</time>
+            <span>{latestReview.data.wins.length} 个亮点</span>
+            <span>{latestReview.data.next_month_focus.length} 个下月重点</span>
+          </div>
+        </article>
+      ) : (
+        <p class="empty-state">还没有月度回顾。可以从 `templates/monthly-review-template.md` 开始写第一篇。</p>
+      )
+    }
+  </section>
+
+  <section class="section">
+    <div class="section-heading">
+      <div>
+        <h2>三条记录线</h2>
+        <p>用稳定的分类，帮未来的自己更快看见变化发生在哪里。</p>
+      </div>
+    </div>
+    <figure class="triptych">
+      <img src="/images/growth-triptych.png" alt="生活、学习和思考三联照片" />
+    </figure>
+    <div class="grid three category-grid">
+      {
+        Object.entries(categories).map(([key, category]) => (
+          <a class="category-card" style={`--entry-accent: ${category.accent}`} href={`/category/${key}`}>
+            <h3>{category.label}</h3>
+            <p>{category.description}</p>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-heading">
+      <div>
+        <h2>最近更新</h2>
+        <p>最新的三条记录会自动出现在这里。</p>
+      </div>
+      <a class="ghost-link" href="/posts">全部记录</a>
+    </div>
+    <div class="grid three">
+      {latestPosts.map((post) => <PostCard post={post} />)}
+    </div>
+  </section>
+</BaseLayout>

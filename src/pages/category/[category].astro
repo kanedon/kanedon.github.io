@@ -1,0 +1,29 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PostCard from '@/components/PostCard.astro';
+import { categories, type CategoryKey } from '@/data/site';
+import { getPublishedPosts } from '@/lib/content';
+
+export function getStaticPaths() {
+  return Object.keys(categories).map((category) => ({
+    params: { category },
+  }));
+}
+
+const categoryKey = Astro.params.category as CategoryKey;
+const category = categories[categoryKey];
+const posts = (await getPublishedPosts()).filter((post) => post.data.category === categoryKey);
+---
+
+<BaseLayout title={`${category.label}记录`} description={category.description}>
+  <section class="content-page">
+    <div class="page-intro">
+      <p class="eyebrow">Category</p>
+      <h1>{category.label}</h1>
+      <p>{category.description}</p>
+    </div>
+    <div class="grid two">
+      {posts.map((post) => <PostCard post={post} />)}
+    </div>
+  </section>
+</BaseLayout>

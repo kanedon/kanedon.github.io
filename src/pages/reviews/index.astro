@@ -1,0 +1,33 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { formatDate, formatMonth, getPublishedReviews } from '@/lib/content';
+
+const reviews = await getPublishedReviews();
+---
+
+<BaseLayout title="月度回顾" description="按月份浏览复盘、收获与下月重点。">
+  <section class="content-page">
+    <div class="page-intro">
+      <p class="eyebrow">Monthly Reviews</p>
+      <h1>月度回顾</h1>
+      <p>每个月把零散记录收束一次：看到亮点，承认困难，再给下个月三个具体方向。</p>
+    </div>
+    <div class="grid two">
+      {
+        reviews.map((review) => (
+          <article class="review-card">
+            <div class="review-meta">
+              <span>{formatMonth(review.data.month)}</span>
+              <time datetime={review.data.date.toISOString()}>{formatDate(review.data.date)}</time>
+            </div>
+            <h3><a href={`/reviews/${review.slug}`}>{review.data.title}</a></h3>
+            <p>{review.data.summary}</p>
+            <div class="tag-row">
+              {review.data.tags.map((tag) => <span>{tag}</span>)}
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>
